@@ -1,0 +1,226 @@
+DOKUMENTASI DETEKSI DAN PERBAIKAN ERROR
+TUGAS PROYEK PENGEMBANGAN APLIKASI BERBASIS WEB 
+------------------------------------------------------------------
+
+Nama Mahasiswa : Yuda tri putra
+NPM            : 2514101080
+Mata Kuliah    : Pengembangan Aplikasi Berbasis Web
+Semester       : 3
+
+
+============================================================
+1. PENDAHULUAN
+============================================================
+
+Aplikasi Pendaftaran Siswa Baru dibuat menggunakan PHP dan MySQL
+dengan bantuan XAMPP. Aplikasi terdiri dari beberapa file, yaitu:
+
+- form.daftar.php           : menampilkan formulir pendaftaran.
+- koneksi.php               : menghubungkan aplikasi dengan database.
+- proses-pendaftaran-2.php  : memproses dan menyimpan data formulir.
+- style.css                 : mengatur tampilan halaman formulir.
+- calon_siswa                : tabel untuk menyimpan data pendaftar.
+
+Dalam proses menjalankan aplikasi, dilakukan pemeriksaan terhadap
+pesan error dan kesesuaian konfigurasi file, folder, serta database.
+
+============================================================
+2. ERROR YANG DITEMUKAN
+============================================================
+
+A. ERROR DATABASE TIDAK DITEMUKAN
+
+Pesan error:
+
+Warning: mysqli_connect(): (HY000/1049):
+Unknown database 'pendaftaran_siswa'
+
+Gagal terhubung dengan database:
+Unknown database 'pendaftaran_siswa'
+
+Penyebab:
+File koneksi.php menggunakan nama database
+"pendaftaran_siswa", sedangkan database yang digunakan di
+phpMyAdmin bernama "db_pendaftaran". MySQL tidak dapat
+menemukan database dengan nama yang diminta oleh aplikasi.
+
+Perbaikan:
+Samakan nama database pada koneksi.php dengan nama database
+yang benar di phpMyAdmin.
+
+Contoh:
+
+$nama_database = "db_pendaftaran";
+
+Pastikan database db_pendaftaran sudah dibuat dan MySQL
+di XAMPP dalam keadaan aktif.
+
+B. PESAN KONEKSI DATABASE GAGAL
+
+Pesan yang ditampilkan:
+
+Koneksi database gagal. Periksa konfigurasi database.
+
+Penyebab:
+Pesan tersebut merupakan pesan umum yang ditampilkan oleh
+blok penanganan error (try-catch) pada koneksi.php. Pesan ini
+tidak menunjukkan penyebab teknis secara langsung. Penyebab
+sebenarnya dapat berupa nama database yang salah, database
+belum dibuat, MySQL tidak aktif, atau konfigurasi username
+dan password tidak sesuai.
+
+Perbaikan:
+Periksa status MySQL pada XAMPP, nama database, username,
+password, dan konfigurasi koneksi. Saat proses debugging,
+pesan kesalahan teknis dapat dicatat pada error log server.
+Hindari menampilkan detail internal database kepada pengguna
+aplikasi pada lingkungan produksi.
+
+C. ERROR NOT FOUND (HALAMAN TIDAK DITEMUKAN)
+
+Pesan error:
+
+Not Found
+The requested URL was not found on this server.
+
+Penyebab:
+Alamat URL yang dibuka tidak sesuai dengan lokasi atau nama
+file yang tersedia di dalam folder htdocs. Pada proyek ini,
+nama file formulir adalah "form.daftar.php" (menggunakan
+titik), bukan "form-daftar.php" (menggunakan tanda hubung).
+Selain itu, alamat URL harus mengikuti susunan folder yang
+benar.
+
+Perbaikan:
+Pastikan folder proyek berada di dalam:
+
+C:\xampp\htdocs\PABW\Tugas 3\
+
+Gunakan alamat formulir yang sesuai:
+
+http://localhost/PABW/Tugas%203/form.daftar.php
+
+Nama file pada perintah redirect juga harus sesuai:
+
+header("Location: form.daftar.php?status=sukses");
+
+D. POTENSI ERROR TABEL TIDAK DITEMUKAN
+
+Contoh pesan error:
+
+Table 'db_pendaftaran.calon_siswa' doesn't exist
+
+Penyebab:
+Database sudah tersedia, tetapi tabel calon_siswa belum
+dibuat atau nama tabel pada query tidak sesuai.
+
+Perbaikan:
+Buat tabel calon_siswa di dalam database db_pendaftaran
+melalui phpMyAdmin. Pastikan nama tabel dan kolom sesuai
+dengan query INSERT pada proses-pendaftaran-2.php.
+
+============================================================
+3. STRUKTUR DATABASE
+============================================================
+
+Database:
+db_pendaftaran
+
+Tabel:
+calon_siswa
+
+Kolom yang digunakan:
+- id              : INT, AUTO_INCREMENT, PRIMARY KEY
+- nama            : VARCHAR(100), NOT NULL
+- alamat          : TEXT, NOT NULL
+- jenis_kelamin   : VARCHAR(20), NOT NULL
+- agama           : VARCHAR(30), NOT NULL
+- sekolah_asal    : VARCHAR(100), NOT NULL
+
+Contoh SQL untuk membuat tabel:
+
+CREATE TABLE IF NOT EXISTS calon_siswa (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    nama VARCHAR(100) NOT NULL,
+    alamat TEXT NOT NULL,
+    jenis_kelamin VARCHAR(20) NOT NULL,
+    agama VARCHAR(30) NOT NULL,
+    sekolah_asal VARCHAR(100) NOT NULL
+);
+
+============================================================
+4. PERBAIKAN DAN BEST PRACTICES
+============================================================
+
+Beberapa perbaikan yang diterapkan pada aplikasi:
+
+1. Konfigurasi database disesuaikan dengan nama database
+   yang benar, yaitu db_pendaftaran.
+
+2. Koneksi database diperiksa agar aplikasi dapat mengetahui
+   apakah koneksi berhasil atau gagal.
+
+3. Formulir menggunakan atribut required agar kolom wajib
+   diisi oleh pengguna.
+
+4. Setiap input formulir diberi atribut id dan label yang
+   sesuai untuk meningkatkan aksesibilitas HTML.
+
+5. Data dari formulir diperiksa sebelum diproses di server.
+
+6. Query INSERT menggunakan prepared statement agar input
+   pengguna tidak langsung digabungkan ke dalam query SQL.
+   Cara ini membantu mencegah SQL Injection.
+
+7. Proses penyimpanan menggunakan penanganan exception
+   (try-catch) untuk menangani kesalahan database.
+
+8. Setelah data berhasil disimpan, pengguna diarahkan kembali
+   ke form.daftar.php dengan status sukses.
+
+9. File style.css digunakan secara terpisah agar tampilan
+   dan proses program lebih mudah dikelola.
+
+============================================================
+5. HASIL PENGUJIAN
+============================================================
+
+Setelah nama database, alamat URL, dan konfigurasi file
+disesuaikan, formulir dapat diakses melalui browser.
+
+Data pengujian diisi melalui form.daftar.php, kemudian
+dikirim menggunakan metode POST ke
+proses-pendaftaran-2.php.
+
+Hasil pengujian:
+- Halaman formulir dapat dibuka melalui localhost.
+- Koneksi aplikasi menggunakan database db_pendaftaran.
+- Data formulir berhasil diproses.
+- Data berhasil masuk ke tabel calon_siswa.
+- Data dapat diperiksa melalui phpMyAdmin.
+
+Catatan:
+Pesan "Unknown database" dan "Not Found" merupakan masalah
+yang ditemukan selama proses konfigurasi dan pengujian.
+Setelah perbaikan dilakukan, data pendaftaran berhasil
+disimpan ke database.
+
+============================================================
+6. KESIMPULAN
+============================================================
+
+Error pada aplikasi dapat terjadi karena ketidaksesuaian
+nama database, konfigurasi koneksi, nama file, alamat URL,
+atau struktur tabel.
+
+Proses debugging dilakukan dengan membaca pesan error,
+memeriksa konfigurasi XAMPP dan phpMyAdmin, serta memastikan
+nama file dan alamat URL sesuai dengan struktur folder.
+
+Penerapan prepared statement, validasi input, penanganan
+error, dan pemisahan file CSS membantu membuat aplikasi
+lebih aman, terstruktur, dan mudah dipelihara.
+
+Dengan perbaikan tersebut, aplikasi Pendaftaran Siswa Baru
+berhasil menyimpan data ke database db_pendaftaran pada
+tabel calon_siswa.
